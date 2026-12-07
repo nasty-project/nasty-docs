@@ -9081,6 +9081,11 @@ Enum: `running`
 | `backstore_type` | string | yes | "block" or "fileio" |
 | `lun_id` | integer | yes |  |
 | `size_bytes` | integer | no |  |
+| `unit_serial` | string | no | T10 VPD unit serial written to the backstore. LIO derives the LUN's
+NAA designator (VPD page 0x83) from it, so it must be unique and stable:
+initiators identify disks, and multipath groups paths, by that WWN.
+Generated once, at random, and stored, so it never changes after first
+assignment. `None` only in state written before serials existed. |
 
 ### `MacvlanConfig`
 
@@ -9154,7 +9159,15 @@ filesystems. This is approximate and not total bcachefs RAM. |
 | `backing_volume_unresolved` | boolean | no | Prevents startup from trusting a stale legacy loop path. |
 | `device_path` | string | yes | Block device path backing this namespace (e.g. `/dev/loop0`). |
 | `enabled` | boolean | yes | Whether the namespace is enabled in configfs. |
+| `nguid` | string | no | Namespace NGUID (`device_nguid`); the same value as `uuid` for new
+namespaces. `None` leaves nvmet's all-zero "not reported" NGUID,
+which is what a namespace adopted from a running system keeps: an
+initiator drops a namespace whose identifiers change under it. |
 | `nsid` | integer | yes | Namespace ID (1-based, auto-assigned). |
+| `uuid` | string | no | Namespace UUID (`device_uuid`). nvmet otherwise gives every namespace a
+random UUID when it is created, so a new one each boot, and
+initiators and multipath identify the disk by it. Generated once, at
+random, and stored. `None` only in state written before IDs existed. |
 
 ### `NetIfStats`
 
