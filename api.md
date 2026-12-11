@@ -371,6 +371,21 @@ Return S.M.A.R.T. health data for all drives. Requires SMART protocol to be enab
 ``DiskHealth`[]`
 
 
+### `system.disk.locate`
+
+Light (or turn off) the locate LED of an SES enclosure bay, addressed by the `enclosure_id` and `enclosure_component` that `system.disks` reports for the drive. A lit LED turns itself off after 30 seconds; calling again with `enabled: true` restarts the 30 seconds. Drives outside an SES enclosure have no bay to light.
+
+**Role:** `admin`
+
+**Params:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `component` | string | yes | `DiskHealth.enclosure_component`, e.g. `Slot05`. |
+| `enabled` | boolean | yes | `true` lights the locate LED for 30 seconds; `false` turns it off now. |
+| `enclosure_id` | string | yes | `DiskHealth.enclosure_id`, e.g. `0:0:8:0`. |
+
+
 ### `system.alerts`
 
 Evaluate alert rules against current system state and return any active alerts. Requires an unscoped session.
@@ -8678,6 +8693,14 @@ pass-throughs typically leave `interface_speed` unpopulated). |
 | `controller_name` | string | no | Human-readable controller name (e.g. `ASMedia ASM1166`). |
 | `controller_pci` | string | no | PCI address of the SATA/NVMe controller (e.g. `03:00.0`). |
 | `device` | string | yes | Block device path (e.g. `/dev/sda`). |
+| `enclosure_component` | string | no | The enclosure component (bay) the drive sits in, as named in sysfs
+(e.g. `Slot01`, `Disk 5`). With `enclosure_id` it addresses the
+bay for `system.disk.locate`. |
+| `enclosure_id` | string | no | SES enclosure holding the drive: its directory under
+`/sys/class/enclosure`, the SES device's SCSI address (e.g.
+`0:0:8:0`). `None` when the drive is not in an SES-capable
+enclosure (motherboard SATA, NVMe, USB, VMs) or sits behind a RAID
+controller that hides SES from the OS. |
 | `firmware` | string | yes | Drive firmware version string. |
 | `health_passed` | boolean | yes | Whether the SMART overall-health self-assessment test passed. |
 | `model` | string | yes | Drive model name reported by SMART. |
@@ -8698,6 +8721,7 @@ the HDD-failure SMART-attribute alert to spinning disks (#503). |
 | `scsi` | `ScsiHealth` \| null | no | SCSI / SAS health information (`Some` only on SAS / SCSI drives,
 including SAS drives reached via `-d megaraid,N`). |
 | `serial` | string | yes | Drive serial number. |
+| `slot_number` | integer | no | Physical slot number the enclosure reports for that bay. |
 | `smart_status` | string | yes | Human-readable SMART health status (`PASSED` or `FAILED`). |
 | `standby` | boolean | no | The last poll found the drive in standby (spun down) and left it
 asleep; the SMART fields are from before it slept. |
