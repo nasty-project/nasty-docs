@@ -1290,6 +1290,30 @@ Set and persist the I/O scheduler on the physical whole disk owning a queue, or 
 | `stable_id` | string | yes | Stable identity used for persistence. |
 
 
+### `device.set_spindown`
+
+Set and persist the idle timeout after which a SATA hard disk spins down, or turn it off. The timer is applied again at every engine start. Setting it wakes the disk if it is asleep.
+
+**Role:** `admin`
+
+**Params:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `path` | string | yes | A whole-disk path, partition path, or `/dev/disk/*` alias. |
+| `timeout_minutes` | integer | no | Idle minutes before the disk spins down (10, 20, 30, 60, 120, or 300),
+or `None` to turn the timer off and stop managing it. |
+
+**Returns:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `id_kind` | string | yes | Durability of `stable_id`: `hardware`, `slot`, or `volatile`. |
+| `path` | string | yes | Canonical whole-disk path. |
+| `spindown` | `SpindownState` | yes |  |
+| `stable_id` | string | yes | Stable identity used for persistence. |
+
+
 ## Filesystems
 
 ### `fs.list`
@@ -8440,6 +8464,7 @@ for partitions and for virtual disks that don't expose a model. |
 | `rotational` | boolean | yes | Whether the underlying disk spins (false for NVMe/SSD, true for HDD). |
 | `serial` | string | no | Drive serial from lsblk. None for partitions and virtual disks. |
 | `size_bytes` | integer | yes | Total capacity in bytes. |
+| `spindown` | `SpindownState` \| null | no | Standby timeout of a whole spinning disk; `None` for everything else. |
 | `stable_id` | string | no | Stable identity key this disk's type override is anchored to —
 a unique by-id link, a by-path link, or (last resort) the /dev
 name. None for partitions and synthetic "free" entries. (#552) |
@@ -9725,6 +9750,13 @@ backups. `None` = no advertised cap (pair with a subvolume quota). |
 | `path` | string | yes | Absolute filesystem path to the snapshot directory. |
 | `read_only` | boolean | yes | Whether this snapshot is read-only. |
 | `subvolume` | string | yes | Name of the parent subvolume. |
+
+### `SpindownState`
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `supported` | boolean | yes | Whether the disk takes an ATA standby timer. SAS disks don't. |
+| `timeout_minutes` | integer | no | Configured timeout in minutes, or `None` when NASty doesn't manage it. |
 
 ### `SubPathRecipe`
 
