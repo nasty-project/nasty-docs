@@ -2192,6 +2192,70 @@ for an existing destination; existing data is never reformatted. |
 | `direct_io` | boolean | no | Enable O_DIRECT on the loop device (bypasses host page cache for the backing file). |
 | `filesystem` | string | yes | Name of the filesystem to create the subvolume in. |
 | `foreground_target` | string | no | Device or label for foreground writes (overrides filesystem default). |
+| `initial_properties` | object | no | Properties committed before publication by subvolume.create_atomic. |
+| `metadata_target` | string | no | Device or label for metadata/btree writes (overrides filesystem default). |
+| `name` | string | yes | Name for the new subvolume. |
+| `promote_target` | string | no | Device or label to promote data to on read (cache tier, overrides filesystem default). |
+| `subvolume_type` | `SubvolumeType` | no | Whether to create a filesystem or block-backed subvolume (default: filesystem). |
+| `volsize_bytes` | integer | no | Size of the block backing image in bytes (required for block subvolumes). |
+
+**Returns:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `bcachefs_inherited_options` | object | no | Effective bcachefs options inherited from the parent directory. |
+| `bcachefs_options` | object | no | Effective bcachefs inode options (from bcachefs_effective.* xattrs). |
+| `bcachefs_overrides` | object | no | Explicit bcachefs options set on this subvolume (from bcachefs.* xattrs). |
+| `block_device` | string | no | Loop device path currently attached to the backing image (block subvolumes only). |
+| `block_filesystem` | `BlockFilesystem` \| null | no | Filesystem initialized inside the block image by the backend. |
+| `block_filesystem_uuid` | string | no | UUID reported after backend filesystem initialization. |
+| `block_volume_id` | `BlockVolumeId` \| null | no | Stable backing identity for sharing and reboot restoration. |
+| `comments` | string | no | Free-text description or notes for this subvolume. |
+| `compression` | string | no | Compression algorithm applied to this subvolume (e.g. `lz4`, `zstd`). |
+| `created` | boolean | no | True only when this response came from the create operation that
+successfully created the underlying bcachefs subvolume. |
+| `direct_io` | boolean | no | Whether O_DIRECT is enabled on the loop device (block subvolumes only). |
+| `filesystem` | string | yes | Name of the filesystem that contains this subvolume. |
+| `name` | string | yes | Subvolume name (unique within the filesystem). |
+| `owner` | string | no | Token name that created this subvolume; None for subvolumes created by human users. |
+| `parent` | string | no | Parent subvolume name if this is a clone (from bcachefs snapshot_parent). |
+| `path` | string | yes | Absolute filesystem path to the subvolume directory. |
+| `properties` | object | no | Arbitrary key-value metadata stored as POSIX xattrs (user.* namespace).
+Used by nasty-csi to track CSI volume metadata without sidecar files. |
+| `quota_bytes` | integer | no | Hard quota limit in bytes for filesystem subvolumes. `None`
+means no limit set (the subvolume can grow to fill the
+filesystem). Always `None` for block subvolumes — their
+ceiling is `volsize_bytes`, not a quota. |
+| `snapshots` | string[] | yes | Names of snapshots belonging to this subvolume. |
+| `subvolume_type` | `SubvolumeType` | yes | Whether this is a filesystem or block-backed subvolume. |
+| `used_bytes` | integer | no | Disk usage in bytes. For filesystem subvolumes, comes from the
+per-project quota (set on every create, so tracking is always
+on); `None` only on legacy subvolumes created before the
+always-track change. For block subvolumes, comes from the
+backing image's allocated size. |
+| `volsize_bytes` | integer | no | Size of the backing sparse image in bytes (block subvolumes only). |
+
+
+### `subvolume.create_atomic`
+
+Stage a top-level subvolume privately with initial_properties and publish without replacement only after metadata is complete. Interrupted reservations require explicit recovery.
+
+**Role:** `operator`
+
+**Params:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `background_target` | string | no | Device or label for background moves/recompression (overrides filesystem default). |
+| `block_filesystem` | `BlockFilesystem` \| null | no | Initialize this filesystem inside a newly-created block image. Ignored
+for an existing destination; existing data is never reformatted. |
+| `comments` | string | no | Optional description for the subvolume. |
+| `compression` | string | no | Compression algorithm to set on the subvolume (e.g. `lz4`, `zstd`). |
+| `data_replicas` | integer | no | Number of data replicas for this subvolume (overrides filesystem default). |
+| `direct_io` | boolean | no | Enable O_DIRECT on the loop device (bypasses host page cache for the backing file). |
+| `filesystem` | string | yes | Name of the filesystem to create the subvolume in. |
+| `foreground_target` | string | no | Device or label for foreground writes (overrides filesystem default). |
+| `initial_properties` | object | no | Properties committed before publication by subvolume.create_atomic. |
 | `metadata_target` | string | no | Device or label for metadata/btree writes (overrides filesystem default). |
 | `name` | string | yes | Name for the new subvolume. |
 | `promote_target` | string | no | Device or label to promote data to on read (cache tier, overrides filesystem default). |
@@ -2595,6 +2659,60 @@ Clone a snapshot into a new independent subvolume.
 | Field | Type | Required | Description |
 |-------|------|:--------:|-------------|
 | `filesystem` | string | yes | Name of the filesystem containing the snapshot. |
+| `initial_properties` | object | no | Replacement user properties committed by snapshot.clone_atomic. |
+| `new_name` | string | yes | Name for the new writable subvolume created from the snapshot. |
+| `snapshot` | string | yes | Name of the snapshot to clone. |
+| `subvolume` | string | yes | Name of the parent subvolume. |
+
+**Returns:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `bcachefs_inherited_options` | object | no | Effective bcachefs options inherited from the parent directory. |
+| `bcachefs_options` | object | no | Effective bcachefs inode options (from bcachefs_effective.* xattrs). |
+| `bcachefs_overrides` | object | no | Explicit bcachefs options set on this subvolume (from bcachefs.* xattrs). |
+| `block_device` | string | no | Loop device path currently attached to the backing image (block subvolumes only). |
+| `block_filesystem` | `BlockFilesystem` \| null | no | Filesystem initialized inside the block image by the backend. |
+| `block_filesystem_uuid` | string | no | UUID reported after backend filesystem initialization. |
+| `block_volume_id` | `BlockVolumeId` \| null | no | Stable backing identity for sharing and reboot restoration. |
+| `comments` | string | no | Free-text description or notes for this subvolume. |
+| `compression` | string | no | Compression algorithm applied to this subvolume (e.g. `lz4`, `zstd`). |
+| `created` | boolean | no | True only when this response came from the create operation that
+successfully created the underlying bcachefs subvolume. |
+| `direct_io` | boolean | no | Whether O_DIRECT is enabled on the loop device (block subvolumes only). |
+| `filesystem` | string | yes | Name of the filesystem that contains this subvolume. |
+| `name` | string | yes | Subvolume name (unique within the filesystem). |
+| `owner` | string | no | Token name that created this subvolume; None for subvolumes created by human users. |
+| `parent` | string | no | Parent subvolume name if this is a clone (from bcachefs snapshot_parent). |
+| `path` | string | yes | Absolute filesystem path to the subvolume directory. |
+| `properties` | object | no | Arbitrary key-value metadata stored as POSIX xattrs (user.* namespace).
+Used by nasty-csi to track CSI volume metadata without sidecar files. |
+| `quota_bytes` | integer | no | Hard quota limit in bytes for filesystem subvolumes. `None`
+means no limit set (the subvolume can grow to fill the
+filesystem). Always `None` for block subvolumes — their
+ceiling is `volsize_bytes`, not a quota. |
+| `snapshots` | string[] | yes | Names of snapshots belonging to this subvolume. |
+| `subvolume_type` | `SubvolumeType` | yes | Whether this is a filesystem or block-backed subvolume. |
+| `used_bytes` | integer | no | Disk usage in bytes. For filesystem subvolumes, comes from the
+per-project quota (set on every create, so tracking is always
+on); `None` only on legacy subvolumes created before the
+always-track change. For block subvolumes, comes from the
+backing image's allocated size. |
+| `volsize_bytes` | integer | no | Size of the backing sparse image in bytes (block subvolumes only). |
+
+
+### `snapshot.clone_atomic`
+
+Stage and publish a snapshot clone with replacement initial_properties; never inherit a source volume's user identity properties.
+
+**Role:** `operator`
+
+**Params:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `filesystem` | string | yes | Name of the filesystem containing the snapshot. |
+| `initial_properties` | object | no | Replacement user properties committed by snapshot.clone_atomic. |
 | `new_name` | string | yes | Name for the new writable subvolume created from the snapshot. |
 | `snapshot` | string | yes | Name of the snapshot to clone. |
 | `subvolume` | string | yes | Name of the parent subvolume. |
@@ -5475,6 +5593,59 @@ Create a writable COW clone of a subvolume by taking a non-read-only bcachefs sn
 | Field | Type | Required | Description |
 |-------|------|:--------:|-------------|
 | `filesystem` | string | yes | Name of the filesystem containing the source subvolume. |
+| `initial_properties` | object | no | Replacement user properties committed by subvolume.clone_atomic. |
+| `name` | string | yes | Name of the subvolume to clone. |
+| `new_name` | string | yes | Name for the new writable subvolume. |
+
+**Returns:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `bcachefs_inherited_options` | object | no | Effective bcachefs options inherited from the parent directory. |
+| `bcachefs_options` | object | no | Effective bcachefs inode options (from bcachefs_effective.* xattrs). |
+| `bcachefs_overrides` | object | no | Explicit bcachefs options set on this subvolume (from bcachefs.* xattrs). |
+| `block_device` | string | no | Loop device path currently attached to the backing image (block subvolumes only). |
+| `block_filesystem` | `BlockFilesystem` \| null | no | Filesystem initialized inside the block image by the backend. |
+| `block_filesystem_uuid` | string | no | UUID reported after backend filesystem initialization. |
+| `block_volume_id` | `BlockVolumeId` \| null | no | Stable backing identity for sharing and reboot restoration. |
+| `comments` | string | no | Free-text description or notes for this subvolume. |
+| `compression` | string | no | Compression algorithm applied to this subvolume (e.g. `lz4`, `zstd`). |
+| `created` | boolean | no | True only when this response came from the create operation that
+successfully created the underlying bcachefs subvolume. |
+| `direct_io` | boolean | no | Whether O_DIRECT is enabled on the loop device (block subvolumes only). |
+| `filesystem` | string | yes | Name of the filesystem that contains this subvolume. |
+| `name` | string | yes | Subvolume name (unique within the filesystem). |
+| `owner` | string | no | Token name that created this subvolume; None for subvolumes created by human users. |
+| `parent` | string | no | Parent subvolume name if this is a clone (from bcachefs snapshot_parent). |
+| `path` | string | yes | Absolute filesystem path to the subvolume directory. |
+| `properties` | object | no | Arbitrary key-value metadata stored as POSIX xattrs (user.* namespace).
+Used by nasty-csi to track CSI volume metadata without sidecar files. |
+| `quota_bytes` | integer | no | Hard quota limit in bytes for filesystem subvolumes. `None`
+means no limit set (the subvolume can grow to fill the
+filesystem). Always `None` for block subvolumes — their
+ceiling is `volsize_bytes`, not a quota. |
+| `snapshots` | string[] | yes | Names of snapshots belonging to this subvolume. |
+| `subvolume_type` | `SubvolumeType` | yes | Whether this is a filesystem or block-backed subvolume. |
+| `used_bytes` | integer | no | Disk usage in bytes. For filesystem subvolumes, comes from the
+per-project quota (set on every create, so tracking is always
+on); `None` only on legacy subvolumes created before the
+always-track change. For block subvolumes, comes from the
+backing image's allocated size. |
+| `volsize_bytes` | integer | no | Size of the backing sparse image in bytes (block subvolumes only). |
+
+
+### `subvolume.clone_atomic`
+
+Stage and publish a subvolume clone with replacement initial_properties. Interrupted reservations are preserved for explicit recovery.
+
+**Role:** `operator`
+
+**Params:**
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `filesystem` | string | yes | Name of the filesystem containing the source subvolume. |
+| `initial_properties` | object | no | Replacement user properties committed by subvolume.clone_atomic. |
 | `name` | string | yes | Name of the subvolume to clone. |
 | `new_name` | string | yes | Name for the new writable subvolume. |
 
