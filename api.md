@@ -4571,9 +4571,16 @@ Return the combined persistent enrollment state plus the live `nasty-rebuild` un
 
 | Field | Type | Required | Description |
 |-------|------|:--------:|-------------|
+| `firmware` | `SecureBootStatus` | yes | Live firmware Secure Boot stance (`bootctl status`). systemd-boot
+auto-enrolls only when this reports mode `setup`; in any other mode
+it skips enrollment without a message, so the wizard shows this
+to explain a ceremony that "does nothing" after the BIOS step. |
 | `initiated_by` | string | no | Username that initiated the most recent ceremony attempt.
 `None` only on a freshly-installed box that's never started
 enrollment. |
+| `keys_staged` | boolean | yes | `PK.auth`, `KEK.auth` and `db.auth` are all present under
+`/boot/loader/keys/auto/`, where `prepare-sb-auto-enroll` stages
+them for systemd-boot. |
 | `phase` | `EnrollmentPhase` | yes |  |
 | `rebuild` | `RebuildSnapshot` | yes |  |
 | `rebuild_triggered_at` | integer | no | Unix seconds when the most recent wizard-driven
@@ -9394,6 +9401,11 @@ random, and stored. `None` only in state written before IDs existed. |
 | Field | Type | Required | Description |
 |-------|------|:--------:|-------------|
 | `addresses` | string[] | yes | IPv4 and IPv6 addresses in CIDR notation (e.g. `192.168.1.10/24`). |
+| `guest_link` | boolean | no | True for links that exist only to plumb containers and VMs: veth
+pairs, VM taps and Docker's/libvirt's own bridges (see
+[`is_guest_link`]). Their names churn as guests restart, so the
+Dashboard hides them by default and the metrics history does not
+keep them (#1128). |
 | `name` | string | yes | Network interface name (e.g. `eth0`, `ens3`). |
 | `rx_bytes` | integer | yes | Cumulative bytes received since boot. |
 | `rx_packets` | integer | yes | Cumulative packets received since boot. |
@@ -9836,6 +9848,11 @@ couldn't determine state — see `note`. |
 and initrd are loaded as a measured Unified Kernel Image.
 Useful signal for the future lanzaboote integration where SB
 and measured boot together strengthen the PCR-7 seal. |
+| `mode` | string | no | The raw parenthetical from the `Secure Boot:` line, e.g.
+`setup`, `user`, `deployed`, `audit`, `unknown`. Kept verbatim
+so the enrollment wizard can show the operator *what* the
+firmware reports: systemd-boot only auto-enrolls keys when it
+decodes exactly `setup`, and skips silently otherwise. |
 | `note` | string | no | Free-form one-line reason when we couldn't determine the
 state ("bootctl unavailable: …", "bootctl status returned no
 System: block", etc.). Surfaced under the Hardware card's
