@@ -5072,9 +5072,10 @@ Apply the desired NetworkManager profile set (add/update/delete + activate) to t
 
 | Field | Type | Required | Description |
 |-------|------|:--------:|-------------|
-| `activated` | string[] | yes | Connection IDs successfully activated this apply. Subset of
-`added ∪ updated ∪ unchanged` — we only activate enabled
-connections that have a matching NM-managed device. |
+| `activated` | string[] | yes | Connection IDs successfully activated or reapplied this apply.
+Subset of `added ∪ updated ∪ unchanged` — we only activate enabled
+connections that have a matching NM-managed device, and skip
+unchanged ones that are already active on it. |
 | `added` | string[] | yes |  |
 | `deleted` | string[] | yes |  |
 | `errors` | object | yes | Per-id error map. Empty on full success. The apply is best-
