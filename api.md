@@ -6320,7 +6320,7 @@ certificate`. Validates against the destination's specific
 cert (strictly safer than "skip verify": a leaked-but-valid
 cert on a different host still gets rejected). Public info,
 not encrypted on disk; written into a per-profile cacert file
-at runtime that rustic_backend reads via its `cacert` option. |
+at runtime that rustic_backend reads via its `http-cacert` option. |
 
 
 ### `backup.profile.create`
@@ -6366,7 +6366,7 @@ certificate`. Validates against the destination's specific
 cert (strictly safer than "skip verify": a leaked-but-valid
 cert on a different host still gets rejected). Public info,
 not encrypted on disk; written into a per-profile cacert file
-at runtime that rustic_backend reads via its `cacert` option. |
+at runtime that rustic_backend reads via its `http-cacert` option. |
 
 **Returns:**
 
@@ -6405,7 +6405,7 @@ certificate`. Validates against the destination's specific
 cert (strictly safer than "skip verify": a leaked-but-valid
 cert on a different host still gets rejected). Public info,
 not encrypted on disk; written into a per-profile cacert file
-at runtime that rustic_backend reads via its `cacert` option. |
+at runtime that rustic_backend reads via its `http-cacert` option. |
 
 
 ### `backup.profile.update`
@@ -6451,7 +6451,7 @@ certificate`. Validates against the destination's specific
 cert (strictly safer than "skip verify": a leaked-but-valid
 cert on a different host still gets rejected). Public info,
 not encrypted on disk; written into a per-profile cacert file
-at runtime that rustic_backend reads via its `cacert` option. |
+at runtime that rustic_backend reads via its `http-cacert` option. |
 
 **Returns:**
 
@@ -6490,7 +6490,7 @@ certificate`. Validates against the destination's specific
 cert (strictly safer than "skip verify": a leaked-but-valid
 cert on a different host still gets rejected). Public info,
 not encrypted on disk; written into a per-profile cacert file
-at runtime that rustic_backend reads via its `cacert` option. |
+at runtime that rustic_backend reads via its `http-cacert` option. |
 
 
 ### `backup.profile.delete`
@@ -8573,7 +8573,7 @@ certificate`. Validates against the destination's specific
 cert (strictly safer than "skip verify": a leaked-but-valid
 cert on a different host still gets rejected). Public info,
 not encrypted on disk; written into a per-profile cacert file
-at runtime that rustic_backend reads via its `cacert` option. |
+at runtime that rustic_backend reads via its `http-cacert` option. |
 
 ### `BackupRunResult`
 
